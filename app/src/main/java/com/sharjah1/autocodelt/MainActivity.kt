@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.provider.Settings
 import android.graphics.Color
 import android.view.Gravity
 import android.text.InputType
@@ -47,14 +48,18 @@ class MainActivity : Activity() {
         root.addView(makeButton("فحص الأكواد") { analyze() })
         root.addView(makeButton("حفظ القائمة على الجهاز") {
             prefs.edit().putString("codes", codesInput.text.toString()).apply()
+            val valid = codesInput.text.toString().lines().map { it.trim() }.filter { it.matches(Regex("^[0-9]{16}$")) }.distinct()
+            prefs.edit().putString("validated_codes", valid.joinToString("\n")).putInt("next_index", 0).apply()
             analyze()
             Toast.makeText(this, "تم حفظ القائمة محلياً", Toast.LENGTH_SHORT).show()
         })
+        root.addView(makeButton("تفعيل النافذة العائمة") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) })
+        root.addView(makeButton("تصفير مؤشر الإدخال") { prefs.edit().putInt("next_index", 0).apply(); Toast.makeText(this, "سيبدأ الإدخال من أول كود", Toast.LENGTH_SHORT).show() })
         root.addView(makeButton("تصدير CSV") { prepareExport() })
         root.addView(makeButton("عرض سجل التطبيق") {
             result.text = prefs.getString("report", "لا يوجد سجل بعد.") ?: "لا يوجد سجل بعد."
         })
-        root.addView(text("تنبيه: هذا الإصدار لا يفعّل الأكواد ولا يتصل بتطبيق المبيعات.", 12f))
+        root.addView(text("بعد حفظ الأكواد، فعّل خدمة إمكانية الوصول. أدخل كل كود بزر النافذة العائمة ثم نفّذ يدوياً.", 12f))
         setContentView(root)
     }
 
