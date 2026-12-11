@@ -119,13 +119,13 @@ class MainActivity : AppCompatActivity() {
         b.btnImport.setOnClickListener {
             importLauncher.launch(arrayOf("text/*", "application/csv", "application/vnd.ms-excel"))
         }
-        b.btnStart.setOnClickListener { lifecycleScope.launch { onStart() } }
+        b.btnStart.setOnClickListener { lifecycleScope.launch { startNewRun() } }
         b.btnPause.setOnClickListener {
             LtAccessibilityService.instance?.pauseRun()
             toast("سيتوقف مؤقتاً بعد إنهاء الكود الحالي")
         }
         b.btnResume.setOnClickListener { lifecycleScope.launch { resumeCurrent() } }
-        b.btnStop.setOnClickListener { lifecycleScope.launch { onStop() } }
+        b.btnStop.setOnClickListener { lifecycleScope.launch { confirmStop() } }
         b.btnCopy.setOnClickListener { copyResults() }
         b.btnExport.setOnClickListener { exportCsv() }
         b.btnHistory.setOnClickListener { lifecycleScope.launch { showHistory() } }
@@ -279,7 +279,7 @@ class MainActivity : AppCompatActivity() {
 
     // ------------------------------------------------------------------ actions
 
-    private suspend fun onStart() {
+    private suspend fun startNewRun() {
         if (!ensureReadyToRun()) return
 
         val parsed = CodeParser.parse(b.etCodes.text.toString())
@@ -317,7 +317,7 @@ class MainActivity : AppCompatActivity() {
         LtAccessibilityService.instance?.startBatch(id)
     }
 
-    private suspend fun onStop() {
+    private suspend fun confirmStop() {
         if (confirm("إيقاف نهائي", "سيتم إنهاء الكود الحالي وحفظ نتيجته ثم الإيقاف. يمكنك الاستكمال لاحقاً. متابعة؟", "إيقاف")) {
             LtAccessibilityService.instance?.stopRun()
         }
