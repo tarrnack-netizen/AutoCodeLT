@@ -1,1 +1,38 @@
-<resources><string name="app_name">Auto Code LT</string><string name="accessibility_description">إدخال الكود المحدد فقط عند ضغط المستخدم على زر النافذة العائمة. لا ينفذ زر الإرسال.</string></resources>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Auto Code LT</string>
+    <string name="accessibility_service_label">Auto Code LT</string>
+    <string name="accessibility_service_description">يتيح لتطبيق Auto Code LT إدخال الأكواد والضغط على الأزرار وقراءة نتيجة العملية داخل تطبيق مبيعات LT فقط. لا يتم إرسال أي بيانات خارج الجهاز.</string>
+
+    <string name="permission_title">يلزم تفعيل خدمة إمكانية الوصول</string>
+    <string name="permission_body">1) اضغط الزر أدناه وافتح «التطبيقات المثبّتة / الخدمات المنزّلة».\n2) اختر Auto Code LT وفعّل الخدمة.\n\nإذا ظهرت رسالة «إعداد مقيّد» (أندرويد 13 فما فوق): اذهب إلى إعدادات الهاتف ← التطبيقات ← Auto Code LT ← القائمة (⋮) ← «السماح بالإعدادات المقيّدة»، ثم أعد تفعيل الخدمة.</string>
+    <string name="permission_button">فتح إعدادات إمكانية الوصول</string>
+    <string name="permission_ok">خدمة إمكانية الوصول مفعّلة ✓</string>
+
+    <string name="hint_codes">الصق الأكواد هنا — كل كود (16 رقماً) في سطر مستقل</string>
+    <string name="btn_import">استيراد أكواد</string>
+    <string name="btn_start">بدء التنفيذ</string>
+    <string name="btn_pause">إيقاف مؤقت</string>
+    <string name="btn_resume">استكمال التنفيذ</string>
+    <string name="btn_stop">إيقاف نهائي</string>
+    <string name="btn_copy">نسخ النتائج</string>
+    <string name="btn_export">تصدير CSV</string>
+    <string name="btn_history">السجل السابق</string>
+    <string name="btn_settings">الإعدادات</string>
+
+    <string name="lbl_total">الإجمالي</string>
+    <string name="lbl_success">ناجحة</string>
+    <string name="lbl_failed">فاشلة</string>
+    <string name="lbl_remaining">متبقية</string>
+
+    <string name="filter_all">الكل</string>
+    <string name="filter_success">الناجحة</string>
+    <string name="filter_failed">الفاشلة</string>
+    <string name="filter_remaining">المتبقية</string>
+
+    <string name="status_pending">بانتظار التنفيذ</string>
+    <string name="status_processing">قيد التنفيذ</string>
+    <string name="status_success">ناجح</string>
+    <string name="status_failed">فشل</string>
+    <string name="status_uncertain">غير مؤكد</string>
+</resources>
