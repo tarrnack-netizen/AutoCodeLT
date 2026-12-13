@@ -57,7 +57,7 @@ jobs:
                   break
           else:
               raise SystemExit("CARD_NUMBER_REGEX declaration not found")
-          p.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          p.write_text("\n".join(lines) + "\n", encoding="utf-8")
           PY
 
       - name: Inspect Kotlin compile source line
