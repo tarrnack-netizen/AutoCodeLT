@@ -45,6 +45,21 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Fix Kotlin regex literal
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("source/app/src/main/java/com/autocodelt/app/accessibility/LtAutomationConfig.kt")
+          lines = p.read_text(encoding="utf-8").splitlines()
+          for i, line in enumerate(lines):
+              if "const val CARD_NUMBER_REGEX" in line:
+                  lines[i] = '    const val CARD_NUMBER_REGEX = """\\b\\d{10,20}\\b"""'
+                  break
+          else:
+              raise SystemExit("CARD_NUMBER_REGEX declaration not found")
+          p.write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+          PY
+
       - name: Inspect Kotlin compile source line
         run: sed -n '1,40p' source/app/src/main/java/com/autocodelt/app/accessibility/LtAutomationConfig.kt
 
