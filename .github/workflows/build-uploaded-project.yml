@@ -3,6 +3,7 @@ name: Build Auto Code LT APK
 on:
   push:
     branches: [ build-uploaded-project ]
+    paths: [ BUILD_NOW ]
   workflow_dispatch:
 
 jobs:
@@ -12,8 +13,11 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Extract Android project
+      - name: Reassemble uploaded source archive
         run: |
+          cat archive.b64.001 archive.b64.002 archive.b64.003 > source.b64
+          base64 --decode source.b64 > AutoCodeLT-Android-Project.tar.gz
+          gzip -t AutoCodeLT-Android-Project.tar.gz
           mkdir source
           tar -xzf AutoCodeLT-Android-Project.tar.gz -C source
           test -f source/settings.gradle.kts
