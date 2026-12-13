@@ -12,15 +12,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Reassemble uploaded source archive
+      - name: Verify Android project
         run: |
-          cat archive.b64.001 archive.b64.002 archive.b64.003 > source.b64
-          base64 --decode source.b64 > AutoCodeLT-Android-Project.tar.gz
-          gzip -t AutoCodeLT-Android-Project.tar.gz
-          mkdir source
-          tar -xzf AutoCodeLT-Android-Project.tar.gz -C source
-          test -f source/settings.gradle.kts
-          test -f source/app/build.gradle.kts
+          test -f settings.gradle.kts
+          test -f build.gradle.kts
+          test -f app/build.gradle.kts
+          test -f app/src/main/AndroidManifest.xml
+          test -f app/src/main/java/com/sharjah1/autocodelt/MainActivity.kt
+          test -f app/src/main/java/com/sharjah1/autocodelt/LtEntryAccessibilityService.kt
 
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -38,37 +37,31 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" --install "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          "$SDKMANAGER" --install "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
 
-      - name: Fix Kotlin regex literal
+      - name: Build release-ready debug APK
+        run: gradle assembleDebug --no-daemon
+
+      - name: Verify APK package, alignment, and signature
         run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("source/app/src/main/java/com/autocodelt/app/accessibility/LtAutomationConfig.kt")
-          lines = p.read_text(encoding="utf-8").splitlines()
-          for i, line in enumerate(lines):
-              if "const val CARD_NUMBER_REGEX" in line:
-                  lines[i] = '    const val CARD_NUMBER_REGEX = """\\b\\d{10,20}\\b"""'
-                  break
-          else:
-              raise SystemExit("CARD_NUMBER_REGEX declaration not found")
-          p.write_text("\n".join(lines) + "\n", encoding="utf-8")
-          PY
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | tee apk-badging.txt
+          grep -q "package: name='com.sharjah1.autocodelt'" apk-badging.txt
+          grep -q "sdkVersion:'26'" apk-badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          sha256sum "$APK" | tee apk-sha256.txt
+          ls -lh "$APK"
 
-      - name: Inspect Kotlin compile source line
-        run: sed -n '1,40p' source/app/src/main/java/com/autocodelt/app/accessibility/LtAutomationConfig.kt
-
-      - name: Build debug APK
-        run: gradle -p source assembleDebug --no-daemon
-
-      - name: Upload APK
+      - name: Upload verified APK
         uses: actions/upload-artifact@v4
         with:
-          name: AutoCodeLT-debug-apk
-          path: source/app/build/outputs/apk/debug/app-debug.apk
+          name: AutoCodeLT-verified-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
