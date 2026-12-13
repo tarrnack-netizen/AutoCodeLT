@@ -45,6 +45,9 @@ jobs:
         with:
           gradle-version: '8.7'
 
+      - name: Inspect Kotlin compile source line
+        run: sed -n '1,40p' source/app/src/main/java/com/autocodelt/app/accessibility/LtAutomationConfig.kt
+
       - name: Build debug APK
         run: gradle -p source assembleDebug --no-daemon
 
