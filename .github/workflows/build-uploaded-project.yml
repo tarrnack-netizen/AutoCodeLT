@@ -3,7 +3,6 @@ name: Build Auto Code LT APK
 on:
   push:
     branches: [ build-uploaded-project ]
-    paths: [ BUILD_NOW ]
   workflow_dispatch:
 
 jobs:
