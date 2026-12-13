@@ -2,6 +2,7 @@ name: Build Auto Code LT APK
 
 on:
   push:
+    branches: [ build-uploaded-project ]
   workflow_dispatch:
 
 jobs:
@@ -11,17 +12,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check project archive
-        run: |
-          test -f AutoCodeLT-Android-Project.zip || {
-            echo "::error::Upload AutoCodeLT-Android-Project.zip to the repository root first."
-            exit 1
-          }
-
       - name: Extract Android project
         run: |
           mkdir source
-          unzip -q AutoCodeLT-Android-Project.zip -d source
+          tar -xzf AutoCodeLT-Android-Project.tar.gz -C source
           test -f source/settings.gradle.kts
           test -f source/app/build.gradle.kts
 
