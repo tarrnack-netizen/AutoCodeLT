@@ -1,0 +1,1 @@
+Print LtAutomationConfig.kt and diagnose Kotlin compile issue.
